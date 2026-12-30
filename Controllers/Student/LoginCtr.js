@@ -1,5 +1,5 @@
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken')
+const { ROLES, signToken } = require('../../Middlewares/requireAuth')
 const dotenv = require('dotenv')
 const Department = require('./SelectDepartment');
 
@@ -9,7 +9,6 @@ const LoginCtrl = async (req, res) => {
     try {
         dotenv.config();
         const { email, password } = req.body;
-        console.log("login info", email, password);
 
         if (!email || !password) {
             return res.status(400).json({
@@ -19,7 +18,6 @@ const LoginCtrl = async (req, res) => {
         }
 
         const isUserExists = await userModel.findOne({ email: email })
-        console.log(isUserExists);
 
         if (!isUserExists) {
             return res.status(400).json({
@@ -44,10 +42,7 @@ const LoginCtrl = async (req, res) => {
         }
 
         //if password is correct then create jwt token
-        const Myjwt = jwt.sign({ email: isUserExists.email, _id: isUserExists, role: isUserExists.role },
-            process.env.JWT_SECRETE,
-            { expiresIn: '24h' }
-        )
+        const Myjwt = signToken(isUserExists, isUserExists.email, ROLES.STUDENT)
 
         //Method 01 to sending data to frontend 
 
@@ -71,6 +66,7 @@ const LoginCtrl = async (req, res) => {
             })
             .json({
                 message: "Login successfully",
+                token: Myjwt,
                 success: true,
                 role: isUserExists.role,
                 name: isUserExists.username,

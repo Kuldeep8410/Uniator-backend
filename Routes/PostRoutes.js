@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const { ROLES, requireAuth, useOwnEmail, ownDepartment } = require('../Middlewares/requireAuth');
 
 const signupctrl  = require('../Controllers/Student/SignCtrl');
 const signUpValidation = require('../Middlewares/SignMidware');
@@ -46,11 +47,11 @@ router.post('/qr-scan-varification',QrVarifi);
 router.post('/admin-sign-up', AdminSignup);
 router.post('/admin-login',AdminLogin)
 
-router.post('/ClassCreate', ClassCreate)
-router.post('/attendance-marking',Attendance_marking)
+router.post('/ClassCreate', requireAuth(ROLES.TEACHER), ClassCreate)
+router.post('/attendance-marking', requireAuth(ROLES.STUDENT), useOwnEmail('body'), Attendance_marking)
 
 
-router.delete('/delete-course/:courseId', DeleteCourse);
+router.delete('/delete-course/:courseId', requireAuth(ROLES.TEACHER, ROLES.ADMIN), ownDepartment((req) => ({ courseCode: req.params.courseId.trim() })), DeleteCourse);
 
 
 //admins works from here
@@ -59,8 +60,8 @@ router.post('/adminstrator-login',AdminstratorLogin)
 
 
 //COMMUNITY STUFF HERE
-router.post('/make-a-post',MakeApost);
-router.post('/upload-the-image',ImageUploader);
+router.post('/make-a-post', requireAuth(ROLES.STUDENT), useOwnEmail('body'), MakeApost);
+router.post('/upload-the-image', requireAuth(ROLES.STUDENT), useOwnEmail('body'), ImageUploader);
 
 
 

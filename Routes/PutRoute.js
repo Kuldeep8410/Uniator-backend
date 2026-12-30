@@ -1,5 +1,6 @@
 const express = require('express');
 const putrouter = express.Router();
+const { ROLES, requireAuth, useOwnEmail, ownDepartment } = require('../Middlewares/requireAuth');
 
 
 const ToggleAttendance = require('../Controllers/Teacher/ToggleAttendance')
@@ -15,15 +16,15 @@ const Dislike = require('../Controllers/CommunityStuff/DislikePost')
 const CommnetOnPost = require('../Controllers/CommunityStuff/CommnetOnPost')
 
 
-putrouter.put('/toggleattendance/:id', ToggleAttendance);
-putrouter.put('/addordetails', AddQrData);
-putrouter.put('/set-location-radius', SetAllowedLocation)
-putrouter.put('/update-user-profile', updateUserProfile);
+putrouter.put('/toggleattendance/:id', requireAuth(ROLES.TEACHER, ROLES.ADMIN), ownDepartment((req) => ({ _id: req.params.id })), ToggleAttendance);
+putrouter.put('/addordetails', requireAuth(ROLES.ADMIN), useOwnEmail('body', 'AdminEmail'), AddQrData);
+putrouter.put('/set-location-radius', requireAuth(ROLES.TEACHER, ROLES.ADMIN), ownDepartment((req) => ({ courseCode: String(req.body.courseCode) })), SetAllowedLocation)
+putrouter.put('/update-user-profile', requireAuth(ROLES.STUDENT), useOwnEmail('query'), updateUserProfile);
 
 
 //COMMUNITY PUT ROUTES
-putrouter.put('/make-like-on-post/',Like);
-putrouter.put('/make-dislike-on-post',Dislike);
-putrouter.put('/make-a-comment',CommnetOnPost);
+putrouter.put('/make-like-on-post/', requireAuth(ROLES.STUDENT), useOwnEmail('body'), Like);
+putrouter.put('/make-dislike-on-post', requireAuth(ROLES.STUDENT), useOwnEmail('body'), Dislike);
+putrouter.put('/make-a-comment', requireAuth(ROLES.STUDENT), useOwnEmail('body'), CommnetOnPost);
 
 module.exports = putrouter

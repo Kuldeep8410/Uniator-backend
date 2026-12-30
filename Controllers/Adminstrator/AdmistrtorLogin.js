@@ -1,6 +1,6 @@
 const AdministratorModel = require("../../Models/AminstratorModel"); 
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const { ROLES, signToken } = require("../../Middlewares/requireAuth");
 const dotenv = require("dotenv");
 
 dotenv.config();
@@ -44,11 +44,7 @@ async function AdministratorLogin(req, res) {
       // console.log("Password is correct");
 
       // 🔹 Generate JWT
-      const adminJwt = jwt.sign(
-        { email: isAdministrator.email, _id: isAdministrator._id, role: isAdministrator.role },
-        process.env.JWT_SECRETE,
-        { expiresIn: "24h" }
-      );
+      const adminJwt = signToken(isAdministrator, isAdministrator.email, ROLES.ADMIN);
 
       res.cookie("AdminCookie", adminJwt, {
         httpOnly: true,
