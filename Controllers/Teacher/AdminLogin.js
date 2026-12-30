@@ -1,5 +1,5 @@
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken')
+const { ROLES, signToken } = require('../../Middlewares/requireAuth')
 const dotenv = require('dotenv')
 
 const AdmnModel = require('../../Models/AdminModel');
@@ -36,10 +36,7 @@ const AminLogin = async (req, res) => {
         }
 
         //if password is correct then create jwt token
-        const Myjwt = jwt.sign({ email: isUserExists.email, _id: isUserExists, role: isUserExists.role },
-            process.env.JWT_SECRETE,
-            { expiresIn: '24h' }
-        )
+        const Myjwt = signToken(isUserExists, isUserExists.AdminEmail, ROLES.TEACHER)
 
         return res
             .status(200)
@@ -51,6 +48,7 @@ const AminLogin = async (req, res) => {
             })
             .json({
                 message: "Login successfully",
+                token: Myjwt,
                 success: true,
                 role: isUserExists.role,
                 name: isUserExists.AdminName,
